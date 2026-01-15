@@ -1,43 +1,3 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>Lunar Eclipz – Base64 Generator</title>
-<style>
-body {
-  font-family: Arial, sans-serif;
-  background: #0b0f1a;
-  color: white;
-  padding: 30px;
-}
-input, button {
-  width: 100%;
-  padding: 12px;
-  margin-top: 10px;
-  font-size: 16px;
-}
-button {
-  background: #6c63ff;
-  border: none;
-  cursor: pointer;
-  color: white;
-}
-#output, #decoded {
-  margin-top: 15px;
-  word-break: break-all;
-}
-</style>
-</head>
-<body>
-
-<h2>Lunar Eclipz – Base64 Link Generator</h2>
-
-<input id="url" placeholder="example.com">
-<button onclick="generate()">Generate Proxified Link</button>
-
-<div id="output"></div>
-<div id="decoded"></div>
-
 <script>
 // Validate URLs
 function isValidURL(string) {
@@ -76,8 +36,8 @@ function generate() {
   output.innerHTML = `✅ Proxified Link: <a href="${proxified}" target="_self">${proxified}</a>`;
 }
 
-// Decode Base64 from hash if present
-window.addEventListener("DOMContentLoaded", () => {
+// Decode Base64 from hash
+function decodeHash() {
   const hash = window.location.hash;
   const decodedDiv = document.getElementById("decoded");
 
@@ -90,8 +50,11 @@ window.addEventListener("DOMContentLoaded", () => {
       decodedDiv.innerHTML = `<p style="color:red;">Invalid Base64!</p>`;
     }
   }
-});
-</script>
+}
 
-</body>
-</html>
+// Run on page load
+window.addEventListener("DOMContentLoaded", decodeHash);
+
+// Run whenever hash changes (clicking a link)
+window.addEventListener("hashchange", decodeHash);
+</script>
