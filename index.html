@@ -1,60 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Lunar Eclipz</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0b0b14;
+      color: white;
+    }
+
+    header {
+      background: #111;
+      padding: 12px;
+      display: flex;
+      gap: 10px;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      outline: none;
+    }
+
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 6px;
+      background: #7b5cff;
+      color: white;
+      cursor: pointer;
+    }
+
+    iframe {
+      width: 100%;
+      height: calc(100vh - 56px);
+      border: none;
+      background: white;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <input id="urlInput" placeholder="Enter URL (https://example.com)">
+  <button onclick="openProxy()">Go</button>
+</header>
+
+<iframe id="proxyFrame"></iframe>
+
 <script>
-// Validate URLs
-function isValidURL(string) {
-  try {
-    const url = new URL(string);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
-
-// Generate Base64 proxified link
-function generate() {
-  let input = document.getElementById("url").value.trim();
-  const output = document.getElementById("output");
-  const decodedDiv = document.getElementById("decoded");
-  decodedDiv.innerHTML = "";
-
-  if (!input) {
-    output.innerText = "❌ Please enter a URL";
-    return;
+  function encodeBase64(str) {
+    return btoa(unescape(encodeURIComponent(str)));
   }
 
-  if (!input.startsWith("http://") && !input.startsWith("https://")) {
-    input = "https://" + input;
+  function decodeBase64(str) {
+    return decodeURIComponent(escape(atob(str)));
   }
 
-  if (!isValidURL(input)) {
-    output.innerText = "❌ Invalid URL format";
-    return;
+  function openProxy() {
+    let url = document.getElementById("urlInput").value.trim();
+
+    if (!url.startsWith("http")) {
+      alert("URL must start with http:// or https://");
+      return;
+    }
+
+    let encoded = encodeBase64(url);
+    window.location.hash = encoded;
+    loadFromHash();
   }
 
-  const encoded = btoa(input);
-  const proxified = "https://dominbiz-ai.github.io/lunareclipz/#/go/" + encoded;
-
-  output.innerHTML = `✅ Proxified Link: <a href="${proxified}" target="_self">${proxified}</a>`;
-}
-
-// Decode Base64 from hash
-function decodeHash() {
-  const hash = window.location.hash;
-  const decodedDiv = document.getElementById("decoded");
-
-  if (hash.startsWith("#/go/")) {
-    const encoded = hash.replace("#/go/", "");
-    try {
-      const decoded = atob(encoded);
-      decodedDiv.innerHTML = `<p>Decoded URL: <strong>${decoded}</strong></p>`;
-    } catch {
-      decodedDiv.innerHTML = `<p style="color:red;">Invalid Base64!</p>`;
+  function loadFromHash() {
+    if (window.location.hash.length > 1) {
+      try {
+        let encoded = window.location.hash.substring(1);
+        let decoded = decodeBase64(encoded);
+        document.getElementById("proxyFrame").src = decoded;
+      } catch (e) {
+        alert("Invalid proxified link");
+      }
     }
   }
-}
 
-// Run on page load
-window.addEventListener("DOMContentLoaded", decodeHash);
-
-// Run whenever hash changes (clicking a link)
-window.addEventListener("hashchange", decodeHash);
+  loadFromHash();
 </script>
+
+</body>
+</html>
