@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lunar Eclipz – Base64 Generator</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #0b0f1a;
+  color: white;
+  padding: 30px;
+}
+input, button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  font-size: 16px;
+}
+button {
+  background: #6c63ff;
+  border: none;
+  cursor: pointer;
+  color: white;
+}
+#output, #decoded {
+  margin-top: 15px;
+  word-break: break-all;
+}
+</style>
+</head>
+<body>
+
+<h2>Lunar Eclipz – Base64 Link Generator</h2>
+
+<input id="url" placeholder="example.com">
+<button onclick="generate()">Generate Proxified Link</button>
+
+<div id="output"></div>
+<div id="decoded"></div>
+
+<script>
+// Validate URLs
+function isValidURL(string) {
+  try {
+    const url = new URL(string);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+// Generate Base64 proxified link
+function generate() {
+  let input = document.getElementById("url").value.trim();
+  const output = document.getElementById("output");
+  const decodedDiv = document.getElementById("decoded");
+  decodedDiv.innerHTML = "";
+
+  if (!input) {
+    output.innerText = "❌ Please enter a URL";
+    return;
+  }
+
+  if (!input.startsWith("http://") && !input.startsWith("https://")) {
+    input = "https://" + input;
+  }
+
+  if (!isValidURL(input)) {
+    output.innerText = "❌ Invalid URL format";
+    return;
+  }
+
+  const encoded = btoa(input);
+  const proxified = "https://dominbiz-ai.github.io/lunareclipz/#/go/" + encoded;
+
+  output.innerHTML = `✅ Proxified Link: <a href="${proxified}" target="_self">${proxified}</a>`;
+}
+
+// Decode Base64 from hash if present
+window.addEventListener("DOMContentLoaded", () => {
+  const hash = window.location.hash;
+  const decodedDiv = document.getElementById("decoded");
+
+  if (hash.startsWith("#/go/")) {
+    const encoded = hash.replace("#/go/", "");
+    try {
+      const decoded = atob(encoded);
+      decodedDiv.innerHTML = `<p>Decoded URL: <strong>${decoded}</strong></p>`;
+    } catch {
+      decodedDiv.innerHTML = `<p style="color:red;">Invalid Base64!</p>`;
+    }
+  }
+});
+</script>
+
+</body>
+</html>
